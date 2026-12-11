@@ -5,57 +5,72 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tạo link mời</title>
 <style>
-:root{--ink:#2A2420;--soft:#7A7168;--paper:#F7F3EE;--line:#e5e0d8;--gold:#A6845A}
+:root{--ink:#2A2420;--soft:#7A7168;--paper:#F7F3EE;--line:#e5e0d8;--gold:#A6845A;--ok:#2f6b4f;--bad:#a14a3a}
 *{box-sizing:border-box}
 body{margin:0;font:400 15px/1.55 system-ui,sans-serif;color:var(--ink);background:var(--paper)}
 main{max-width:560px;margin:0 auto;padding:36px 20px 64px}
 h1{font-size:1.45rem;margin:0 0 8px}
-.hint{color:var(--soft);margin:0 0 28px;font-size:.92rem}
-label{display:block;margin:18px 0 7px;font-size:.85rem;color:var(--soft)}
+.hint{color:var(--soft);margin:0 0 22px;font-size:.92rem}
+label{display:block;margin:16px 0 7px;font-size:.85rem;color:var(--soft)}
 input{width:100%;padding:13px 14px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:#fff}
-button{margin-top:18px;padding:13px 18px;border:0;border-radius:10px;background:var(--ink);color:#fff;font-size:.95rem;cursor:pointer}
-.card{margin-top:22px;padding:16px;background:#fff;border:1px solid var(--line);border-radius:12px}
+.row{display:flex;gap:10px;align-items:stretch;margin-top:10px}
+.row input{flex:1}
+.slug-box{margin-top:10px;padding:12px 14px;border-radius:10px;background:#fff;border:1px solid var(--line)}
+.slug-box b{font-family:ui-monospace,monospace}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+button{padding:13px 18px;border:0;border-radius:10px;background:var(--ink);color:#fff;font-size:.95rem;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.secondary{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.card{margin-top:18px;padding:16px;background:#fff;border:1px solid var(--line);border-radius:12px}
 .card .k{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
 .card .url{word-break:break-all;font-size:1.02rem;font-weight:600}
-.card .note{margin-top:10px;font-size:.88rem;color:var(--soft)}
-code{background:#f3eee7;padding:2px 6px;border-radius:4px;font-size:.84rem}
 .list{margin-top:28px}
 .list h2{font-size:1rem;margin:0 0 10px}
 .list table{width:100%;border-collapse:collapse;font-size:.9rem}
 .list td,.list th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
 .list a{color:var(--ink)}
+.msg{margin-top:12px;font-size:.9rem}
 </style>
 </head>
 <body>
 <main>
   <h1>Tạo link mời theo tên</h1>
-  <p class="hint">Link dạng <code>/m/tan-dat</code> — gọn, chuyên nghiệp, gửi Zalo đẹp.</p>
+  <p class="hint">Gõ tên → gợi ý slug → kiểm tra trùng → bấm <b>Thêm</b> là ghi vào danh sách và có link đẹp.</p>
 
-  <label for="base">Domain thiệp</label>
-  <input id="base" value="https://thanhy-hami.vercel.app">
+  <label for="key">Mã quản trị</label>
+  <input id="key" type="password" placeholder="Nhập mã ADMIN_KEY" autocomplete="current-password">
 
-  <label for="ten">Tên khách (có thể kèm xưng hô)</label>
-  <input id="ten" placeholder="Tấn Đạt / Anh Minh / Chị Hoa" autofocus>
+  <label for="ten">Tên khách</label>
+  <input id="ten" placeholder="Thanh Thuận / Anh Minh / Chị Hoa" autofocus>
 
-  <button type="button" id="go">Tạo &amp; copy link đẹp</button>
+  <div class="slug-box">
+    Slug gợi ý: <b id="slugPreview">—</b>
+    <div class="msg" id="dup"></div>
+  </div>
+
+  <div class="row">
+    <button type="button" id="add" disabled>Thêm vào danh sách</button>
+    <button type="button" class="secondary" id="copy" disabled>Copy link</button>
+  </div>
 
   <div class="card" id="result" hidden>
     <div class="k">Link gửi Zalo</div>
     <div class="url" id="out"></div>
-    <p class="note" id="note"></p>
   </div>
 
   <div class="list">
-    <h2>Đã có trong danh sách</h2>
+    <h2>Danh sách khách</h2>
     <table>
       <thead><tr><th>Tên</th><th>Link</th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
-    <p class="hint" style="margin-top:12px">Thêm khách mới: tạo link ở trên, rồi nhắn mình (hoặc sửa file <code>guests.js</code>) để tên có dấu hiện đúng.</p>
   </div>
 </main>
-<script src="guests.js"></script>
 <script>
+var BASE = "https://thanhy-hami.vercel.app";
+var guests = {};
+var lastUrl = "";
+
 function slugify(s) {
   return String(s || "")
     .normalize("NFD")
@@ -67,37 +82,123 @@ function slugify(s) {
     .slice(0, 48);
 }
 
-function baseUrl() {
-  return document.getElementById("base").value.trim().replace(/\/$/, "");
-}
-
 function renderList() {
-  var guests = window.THIEP_GUESTS || {};
   var rows = document.getElementById("rows");
-  var base = baseUrl();
-  rows.innerHTML = Object.keys(guests).map(function (slug) {
-    var url = base + "/m/" + slug;
+  var keys = Object.keys(guests).sort();
+  rows.innerHTML = keys.map(function (slug) {
+    var url = BASE + "/m/" + slug;
     return "<tr><td>" + guests[slug] + "</td><td><a href=\"" + url + "\" target=\"_blank\" rel=\"noopener\">/m/" + slug + "</a></td></tr>";
   }).join("") || "<tr><td colspan='2'>Chưa có khách</td></tr>";
 }
 
-document.getElementById("go").onclick = function () {
+function refreshPreview() {
   var ten = document.getElementById("ten").value.trim();
-  if (!ten) { alert("Nhập tên khách"); return; }
   var slug = slugify(ten);
-  if (!slug) { alert("Tên không hợp lệ"); return; }
-  var url = baseUrl() + "/m/" + slug;
-  var known = (window.THIEP_GUESTS || {})[slug];
+  var preview = document.getElementById("slugPreview");
+  var dup = document.getElementById("dup");
+  var addBtn = document.getElementById("add");
+  var copyBtn = document.getElementById("copy");
+
+  if (!slug) {
+    preview.textContent = "—";
+    dup.textContent = "";
+    addBtn.disabled = true;
+    copyBtn.disabled = true;
+    lastUrl = "";
+    return;
+  }
+
+  preview.textContent = slug;
+  lastUrl = BASE + "/m/" + slug;
+  copyBtn.disabled = false;
+
+  if (guests[slug]) {
+    dup.innerHTML = '<span class="bad">Trùng slug — đã có: <b>' + guests[slug] + "</b></span>";
+    addBtn.disabled = true;
+    return;
+  }
+
+  var sameName = Object.keys(guests).find(function (k) {
+    return String(guests[k]).toLowerCase() === ten.toLowerCase();
+  });
+  if (sameName) {
+    dup.innerHTML = '<span class="bad">Trùng tên — slug hiện có: <b>' + sameName + "</b></span>";
+    addBtn.disabled = true;
+    lastUrl = BASE + "/m/" + sameName;
+    return;
+  }
+
+  dup.innerHTML = '<span class="ok">Có thể thêm</span>';
+  addBtn.disabled = !document.getElementById("key").value.trim();
+}
+
+async function loadGuests() {
+  try {
+    var r = await fetch("/guests.json?ts=" + Date.now(), { cache: "no-store" });
+    guests = await r.json();
+  } catch (e) {
+    guests = {};
+  }
+  renderList();
+  refreshPreview();
+}
+
+document.getElementById("ten").addEventListener("input", refreshPreview);
+document.getElementById("key").addEventListener("input", function () {
+  try { localStorage.setItem("thiep_admin_key", this.value); } catch (e) {}
+  refreshPreview();
+});
+document.getElementById("copy").onclick = function () {
+  if (!lastUrl) return;
   document.getElementById("result").hidden = false;
-  document.getElementById("out").textContent = url;
-  document.getElementById("note").innerHTML = known
-    ? ("Đã có trong danh sách → sẽ hiện: <strong>" + known + "</strong>")
-    : ("Slug mới. Cần thêm vào <code>guests.js</code>:<br><code>\"" + slug + "\": \"" + ten.replace(/"/g, '\\"') + "\"</code>");
-  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url);
+  document.getElementById("out").textContent = lastUrl;
+  if (navigator.clipboard) navigator.clipboard.writeText(lastUrl);
 };
 
-document.getElementById("base").addEventListener("change", renderList);
-renderList();
+document.getElementById("add").onclick = async function () {
+  var ten = document.getElementById("ten").value.trim();
+  var slug = slugify(ten);
+  var key = document.getElementById("key").value.trim();
+  if (!ten || !slug || !key) return;
+
+  var btn = document.getElementById("add");
+  btn.disabled = true;
+  btn.textContent = "Đang thêm...";
+  try {
+    var r = await fetch("/api/add-guest", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-admin-key": key
+      },
+      body: JSON.stringify({ name: ten, slug: slug })
+    });
+    var data = await r.json();
+    if (!r.ok) throw new Error(data.error || "Lỗi");
+    guests = data.guests || guests;
+    guests[data.slug] = data.name;
+    lastUrl = data.url;
+    document.getElementById("result").hidden = false;
+    document.getElementById("out").textContent = data.url;
+    if (navigator.clipboard) navigator.clipboard.writeText(data.url);
+    document.getElementById("ten").value = "";
+    renderList();
+    refreshPreview();
+    alert("Đã thêm: " + data.name + "\n" + data.url);
+  } catch (err) {
+    alert(err.message || String(err));
+    refreshPreview();
+  } finally {
+    btn.textContent = "Thêm vào danh sách";
+  }
+};
+
+try {
+  var saved = localStorage.getItem("thiep_admin_key");
+  if (saved) document.getElementById("key").value = saved;
+} catch (e) {}
+
+loadGuests();
 </script>
 </body>
 </html>

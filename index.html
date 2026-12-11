@@ -618,8 +618,21 @@ footer .sig span{font-family:var(--script);font-style:normal;font-weight:400;fon
     if (text) text.textContent = "Mời " + name + " đến chung vui ngày cưới của chúng mình.";
     try { document.title = line + " — Thành Ý & Hà Mi"; } catch (e) {}
   }
-  var guestName = readGuestName();
-  applyGuest(guestName);
+  function refreshGuestFromList() {
+    var guestName = readGuestName();
+    applyGuest(guestName);
+    return guestName;
+  }
+  var guestName = refreshGuestFromList();
+  /* cập nhật lại khi guests.json load xong (tên có dấu đúng) */
+  fetch("/guests.json?ts=" + Date.now(), { cache: "no-store" })
+    .then(function (r) { return r.json(); })
+    .then(function (g) {
+      window.THIEP_GUESTS = g || {};
+      guestName = refreshGuestFromList();
+      /* cập nhật key localStorage theo tên mới nếu cần */
+    })
+    .catch(function () {});
 
   /* Tạo link đẹp: __taoLinkMoi('Tấn Đạt') => /m/tan-dat */
   window.__taoLinkMoi = function (ten) {
