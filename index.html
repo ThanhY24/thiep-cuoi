@@ -558,24 +558,50 @@ footer .sig span{font-family:var(--script);font-style:normal;font-weight:400;fon
   <span class="reveal d1">#ThanhYHaMi2027</span>
 </footer>
 
+<script src="guests.js"></script>
 <script>
 (function () {
   "use strict";
 
 
-  /* —— Link theo tên khách: ?moi=Anh%20Minh —— */
-  function getQuery() {
-    try { return new URLSearchParams(location.search); } catch (e) { return null; }
+  /* —— Link đẹp: /m/tan-dat  (và vẫn hỗ trợ ?moi=... cũ) —— */
+  function slugify(s) {
+    return String(s || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/đ/g, "d").replace(/Đ/g, "D")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 48);
+  }
+  function cleanName(raw) {
+    raw = String(raw || "").replace(/\+/g, " ").trim();
+    try { raw = decodeURIComponent(raw); } catch (e) {}
+    return raw.replace(/[<>&"'`]/g, "").slice(0, 60).trim();
   }
   function readGuestName() {
-    var q = getQuery();
-    if (!q) return "";
-    var raw = q.get("moi") || q.get("to") || q.get("ten") || "";
-    raw = String(raw).replace(/\+/g, " ").trim();
-    try { raw = decodeURIComponent(raw); } catch (e) {}
-    /* chặn XSS: chỉ chữ/số/khoảng trắng/dấu tiếng Việt cơ bản */
-    raw = raw.replace(/[<>&\"'`]/g, "").slice(0, 60);
-    return raw.trim();
+    var guests = window.THIEP_GUESTS || {};
+    /* 1) /m/tan-dat */
+    var path = (location.pathname || "").replace(/\/+$/, "");
+    var m = path.match(/\/m\/([^\/]+)$/);
+    if (m) {
+      var slug = cleanName(m[1]).toLowerCase();
+      if (guests[slug]) return guests[slug];
+      /* chưa có trong danh sách: hiện tạm theo slug */
+      return slug.split("-").filter(Boolean).map(function (w) {
+        return w.charAt(0).toUpperCase() + w.slice(1);
+      }).join(" ");
+    }
+    /* 2) ?m=tan-dat */
+    try {
+      var q = new URLSearchParams(location.search);
+      var mslug = cleanName(q.get("m") || "").toLowerCase();
+      if (mslug && guests[mslug]) return guests[mslug];
+      var raw = cleanName(q.get("moi") || q.get("to") || q.get("ten") || "");
+      if (raw) return raw;
+    } catch (e) {}
+    return "";
   }
   function applyGuest(name) {
     if (!name) return;
@@ -595,18 +621,19 @@ footer .sig span{font-family:var(--script);font-style:normal;font-weight:400;fon
   var guestName = readGuestName();
   applyGuest(guestName);
 
-  /* Tạo link Zalo: __taoLinkMoi('Anh Minh') */
+  /* Tạo link đẹp: __taoLinkMoi('Tấn Đạt') => /m/tan-dat */
   window.__taoLinkMoi = function (ten) {
-    var base = location.origin + location.pathname.replace(/[^\/]*$/, "");
-    if (location.protocol.indexOf("http") !== 0) {
-      base = "https://DOMAIN-VERCEL-CUA-BAN.vercel.app/";
+    var base = "https://thanhy-hami.vercel.app";
+    if (location.protocol.indexOf("http") === 0) {
+      base = location.origin;
     }
-    var url = base.replace(/\/?$/, "/") + "?moi=" + encodeURIComponent(String(ten || "").trim());
+    var slug = slugify(ten);
+    var url = base.replace(/\/?$/, "") + "/m/" + slug;
     console.log(url);
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(url);
-        console.log("Đã copy vào clipboard");
+        console.log("Đã copy");
       }
     } catch (e) {}
     return url;
