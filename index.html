@@ -462,6 +462,9 @@ footer .sig span{font-family:var(--script);font-style:normal;font-weight:400;fon
   <a href="calendar.ics" id="addCal" download="Le-Thanh-Hon-Thanh-Y-Ha-Mi.ics" title="Lưu vào lịch" aria-label="Lưu vào lịch">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4M16 2v4"/><rect x="3" y="5" width="18" height="16" rx="1"/><path d="M3 10h18M12 14v4M10 16h4"/></svg>
   </a>
+  <button type="button" id="closeGate" title="Đóng thiệp" aria-label="Đóng thiệp">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l8-4 8 4v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V8z"/><path d="M4 8l8 5 8-5"/></svg>
+  </button>
   <button class="music" id="music" type="button" aria-label="Bật hoặc tắt nhạc nền" title="Nhạc nền">
     <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/><path d="M3 3l18 18"/></svg>
     <svg class="onI" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>
@@ -653,6 +656,11 @@ footer .sig span{font-family:var(--script);font-style:normal;font-weight:400;fon
     } catch (err) {}
   }
 
+  function lockBody() {
+    body.classList.add("locked");
+    try { window.scrollTo(0, 0); } catch (err) {}
+  }
+
   function openInvite(save) {
     if (opened) {
       /* nếu đã mở mà gate vẫn hiện (lỗi CSS), vẫn ép ẩn */
@@ -670,6 +678,21 @@ footer .sig span{font-family:var(--script);font-style:normal;font-weight:400;fon
     }
     setTimeout(revealAllVisible, 80);
     tryStartMusic();
+  }
+
+  function closeInvite() {
+    opened = false;
+    try { localStorage.removeItem(KEY); } catch (err) {}
+    if (fab) fab.classList.remove("show");
+    if (bgm) {
+      try { bgm.pause(); bgm.currentTime = 0; } catch (err) {}
+    }
+    if (musicBtn) musicBtn.classList.remove("on");
+    lockBody();
+    if (gate) {
+      gate.classList.remove("hide");
+      try { gate.focus(); } catch (err) {}
+    }
   }
 
   /* Đăng ký nút MỞ trước — không để lỗi countdown/nhạc làm chết nút */
@@ -691,6 +714,14 @@ footer .sig span{font-family:var(--script);font-style:normal;font-weight:400;fon
     openBtn.onclick = handler;
   }
   bindOpen();
+
+  var closeBtn = document.getElementById("closeGate");
+  if (closeBtn) {
+    closeBtn.addEventListener("click", function (e) {
+      if (e) { e.preventDefault(); e.stopPropagation(); }
+      closeInvite();
+    });
+  }
 
   /* Khôi phục trạng thái đã mở */
   try {
