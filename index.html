@@ -116,18 +116,30 @@ a{color:inherit;text-decoration:none}
 }
 .gate-btn:hover{background:var(--ink);color:var(--paper)}
 
-.guest-invite{
-  display:none;
-  margin:0 0 14px;
-  font:italic 500 clamp(1.15rem,3.2vw,1.45rem)/1.4 var(--serif);
+
+.guest-invite{display:none}
+.guest-invite.show{display:block}
+.gate .guest-invite{
+  margin:0 0 22px;
   color:var(--ink);
 }
-.guest-invite.show{display:block}
-.gate .guest-invite{color:var(--ink);margin-bottom:16px}
-.intro .guest-invite{
+.gate .guest-invite .gi-label{
+  display:block;
+  font:500 .72rem/1 var(--sans);
+  letter-spacing:.28em;
+  text-transform:uppercase;
   color:var(--gold);
-  font-style:italic;
+  margin-bottom:10px;
+}
+.gate .guest-invite .gi-name{
+  display:block;
+  font:italic 500 clamp(1.7rem,5.5vw,2.35rem)/1.25 var(--serif);
+  color:var(--ink);
+}
+.intro .guest-invite{
   margin-bottom:12px;
+  font:italic 500 clamp(1.2rem,3.2vw,1.5rem)/1.4 var(--serif);
+  color:var(--gold);
 }
 
 
@@ -417,7 +429,10 @@ footer .sig span{font-family:var(--script);font-style:normal;font-weight:400;fon
 
 <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
   <div class="gate-inner">
-    <p class="guest-invite" id="guestGate"></p>
+    <div class="guest-invite" id="guestGate" aria-live="polite">
+      <span class="gi-label">Kính mời</span>
+      <span class="gi-name" id="guestGateName"></span>
+    </div>
     <p class="eyebrow">Lễ Thành Hôn</p>
     <div id="gateTitle">
       <span class="who">Thành Ý</span>
@@ -566,10 +581,12 @@ footer .sig span{font-family:var(--script);font-style:normal;font-weight:400;fon
     if (!name) return;
     var line = "Kính mời " + name;
     var g1 = document.getElementById("guestGate");
+    var g1n = document.getElementById("guestGateName");
     var g2 = document.getElementById("guestIntro");
     var label = document.getElementById("introLabel");
     var text = document.getElementById("introText");
-    if (g1) { g1.textContent = line; g1.classList.add("show"); }
+    if (g1n) g1n.textContent = name;
+    if (g1) g1.classList.add("show");
     if (g2) { g2.textContent = line; g2.classList.add("show"); }
     if (label) label.textContent = "Trân trọng kính mời";
     if (text) text.textContent = name + " đến chung vui ngày trọng đại của chúng mình.";
