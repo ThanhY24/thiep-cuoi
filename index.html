@@ -329,36 +329,40 @@ a{color:inherit;text-decoration:none}
   color:var(--soft);
 }
 
-.gallery{
-  padding:clamp(20px,4vw,40px) clamp(20px,5vw,40px) clamp(56px,9vw,88px);
+/* Hai ảnh xen nhẹ — không gắn “album” */
+.moments{
+  padding:clamp(12px,3vw,28px) 0 clamp(48px,9vw,80px);
 }
-.gallery-head{text-align:center;margin-bottom:clamp(22px,4vw,34px)}
-.gallery-head h2{
-  font:italic 500 clamp(1.9rem,4.5vw,2.6rem)/1.15 var(--serif);
-}
-.gallery-head .sub{
-  margin-top:6px;color:var(--soft);font-size:.9rem;letter-spacing:.04em;
-}
-.photos{
-  max-width:760px;margin:0 auto;
+.moments-grid{
+  max-width:880px;
+  margin:0 auto;
+  padding:0 clamp(16px,4vw,28px);
   display:grid;
-  grid-template-columns:repeat(2,1fr);
+  grid-template-columns:1fr;
   gap:12px;
 }
-@media (min-width:720px){
-  .photos{grid-template-columns:repeat(3,1fr);gap:14px}
+@media (min-width:680px){
+  .moments-grid{
+    grid-template-columns:1.08fr .92fr;
+    gap:16px;
+    align-items:end;
+  }
+  .moments-grid figure:first-child{margin-bottom:28px}
+  .moments-grid figure:last-child{margin-top:28px}
 }
-.photos figure{
-  margin:0;overflow:hidden;
+.moments figure{
+  margin:0;
+  overflow:hidden;
   background:var(--paper2);
-  box-shadow:0 1px 0 rgba(42,36,32,.04);
 }
-.photos img{
-  width:100%;aspect-ratio:4/5;object-fit:cover;
-  filter:saturate(1.02) contrast(1.02);
-  transition:transform .7s ease;
+.moments img{
+  width:100%;
+  aspect-ratio:3/4;
+  object-fit:cover;
+  filter:saturate(.98) contrast(1.03);
+  transition:transform 1.1s ease;
 }
-.photos figure:hover img{transform:scale(1.04)}
+.moments figure:hover img{transform:scale(1.03)}
 
 .details{
   position:relative;
@@ -452,9 +456,6 @@ footer .sig span{font-family:var(--script);font-style:normal;font-weight:400;fon
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
   </a>
   <a href="#families" title="Lễ Thành Hôn" aria-label="Lễ Thành Hôn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg></a>
-  <a href="#gallery" title="Album ảnh" aria-label="Album ảnh">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="1"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5.5-5.5L7 19"/></svg>
-  </a>
   <a href="#info" title="Ngày giờ &amp; địa điểm" aria-label="Ngày giờ và địa điểm">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="1"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
   </a>
@@ -519,18 +520,14 @@ footer .sig span{font-family:var(--script);font-style:normal;font-weight:400;fon
   </div>
 </section>
 
-<section class="gallery" id="gallery" aria-label="Album ảnh cưới">
-  <div class="gallery-head">
-    <h2 class="reveal">Album cưới</h2>
-    <div class="sub reveal d1">Đà Lạt</div>
-  </div>
-  <div class="photos">
-    <figure class="reveal"><img src="images/walk.jpg" alt="Hai bạn đi trên đồi cỏ" loading="lazy" width="933" height="1400"></figure>
-    <figure class="reveal d1"><img src="images/01.jpg" alt="Thành Ý và Hà Mi trên đồi" loading="lazy" width="800" height="1200"></figure>
-    <figure class="reveal d2"><img src="images/02.jpg" alt="Khoảnh khắc nhìn lại" loading="lazy" width="800" height="1200"></figure>
-    <figure class="reveal"><img src="images/03.jpg" alt="Nắm tay giữa đồi thông" loading="lazy" width="1400" height="933"></figure>
-    <figure class="reveal d1"><img src="images/06.jpg" alt="Trên cầu Đà Lạt" loading="lazy" width="800" height="1200"></figure>
-    <figure class="reveal d2"><img src="images/07.jpg" alt="Quay nhảy trên bãi cỏ" loading="lazy" width="800" height="1200"></figure>
+<section class="moments" id="moments" aria-label="Khoảnh khắc">
+  <div class="moments-grid">
+    <figure class="reveal">
+      <img src="images/walk.jpg" alt="Thành Ý và Hà Mi đi trên đồi cỏ" loading="lazy" width="933" height="1400">
+    </figure>
+    <figure class="reveal d1">
+      <img src="images/02.jpg" alt="Thành Ý và Hà Mi" loading="lazy" width="800" height="1200">
+    </figure>
   </div>
 </section>
 
