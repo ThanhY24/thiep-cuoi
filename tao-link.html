@@ -1,0 +1,36 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tạo link mời theo tên</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:520px;margin:40px auto;padding:0 20px;line-height:1.5;color:#2A2420;background:#F7F3EE}
+label{display:block;margin:16px 0 6px;font-size:.9rem}
+input{width:100%;padding:12px;font-size:16px;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}
+button{margin-top:16px;padding:12px 18px;border:0;background:#2A2420;color:#fff;border-radius:8px;cursor:pointer;font-size:15px}
+.out{margin-top:18px;padding:14px;background:#fff;border:1px solid #e5e0d8;word-break:break-all}
+.hint{color:#7A7168;font-size:.88rem}
+</style>
+</head>
+<body>
+<h1>Tạo link mời theo tên</h1>
+<p class="hint">Điền tên (kèm cách xưng hô) rồi copy gửi Zalo.</p>
+<label for="base">Link thiệp (sau khi lên Vercel)</label>
+<input id="base" placeholder="https://ten-ban.vercel.app">
+<label for="ten">Tên khách</label>
+<input id="ten" placeholder="Anh Minh">
+<button type="button" id="go">Tạo &amp; copy link</button>
+<div class="out" id="out">Link sẽ hiện ở đây</div>
+<script>
+document.getElementById("go").onclick = function () {
+  var base = document.getElementById("base").value.trim().replace(/\/$/, "");
+  var ten = document.getElementById("ten").value.trim();
+  if (!base || !ten) { alert("Nhập đủ link thiệp và tên khách"); return; }
+  var url = base + "/?moi=" + encodeURIComponent(ten);
+  document.getElementById("out").textContent = url;
+  if (navigator.clipboard) navigator.clipboard.writeText(url);
+};
+</script>
+</body>
+</html>
