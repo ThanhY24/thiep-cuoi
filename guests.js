@@ -2,5 +2,6 @@
 window.THIEP_GUESTS = {
   "anh-minh": "Anh Minh",
   "chi-hoa": "Chị Hoa",
-  "tan-dat": "Tấn Đạt"
+  "tan-dat": "Tấn Đạt",
+  "thanh-thuan": "Thanh Thu?n"
 };
