@@ -625,10 +625,11 @@ footer .sig span{font-family:var(--script);font-style:normal;font-weight:400;fon
   }
   var guestName = refreshGuestFromList();
   /* cập nhật lại khi guests.json load xong (tên có dấu đúng) */
-  fetch("/guests.json?ts=" + Date.now(), { cache: "no-store" })
+  fetch("/api/add-guest", { cache: "no-store" })
     .then(function (r) { return r.json(); })
-    .then(function (g) {
-      window.THIEP_GUESTS = g || {};
+    .then(function (data) {
+      var g = (data && data.guests) || data || {};
+      window.THIEP_GUESTS = g;
       guestName = refreshGuestFromList();
       /* cập nhật key localStorage theo tên mới nếu cần */
     })

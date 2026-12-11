@@ -8,3 +8,5 @@ _*.js
 .env.*
 node_modules/
 .vercel
+.vercel
+.env*

@@ -134,8 +134,9 @@ function refreshPreview() {
 
 async function loadGuests() {
   try {
-    var r = await fetch("/guests.json?ts=" + Date.now(), { cache: "no-store" });
-    guests = await r.json();
+    var r = await fetch("/api/add-guest", { cache: "no-store" });
+    var data = await r.json();
+    guests = (data && data.guests) || {};
   } catch (e) {
     guests = {};
   }
