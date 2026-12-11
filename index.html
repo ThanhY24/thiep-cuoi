@@ -459,7 +459,7 @@ footer .sig span{font-family:var(--script);font-style:normal;font-weight:400;fon
   <a href="#info" title="Ngày giờ &amp; địa điểm" aria-label="Ngày giờ và địa điểm">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="1"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
   </a>
-  <a href="calendar.ics" id="addCal" download="Le-Thanh-Hon-Thanh-Y-Ha-Mi.ics" title="Lưu vào lịch" aria-label="Lưu vào lịch">
+  <a href="#" id="addCal" class="js-add-cal" title="Lưu vào lịch" aria-label="Lưu vào lịch">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4M16 2v4"/><rect x="3" y="5" width="18" height="16" rx="1"/><path d="M3 10h18M12 14v4M10 16h4"/></svg>
   </a>
   <button type="button" id="closeGate" title="Đóng thiệp" aria-label="Đóng thiệp">
@@ -548,7 +548,7 @@ footer .sig span{font-family:var(--script);font-style:normal;font-weight:400;fon
     <div class="k">Địa điểm</div>
     <div class="v">Tại tân gia</div>
     <div class="s">6322+RCG, ĐT986A, Khánh An, Cà Mau</div>
-    <a href="https://www.google.com/maps/search/?api=1&query=6322%2BRCG,+DT986A,+Khanh+An,+Ca+Mau,+Vietnam" target="_blank" rel="noopener">Xem bản đồ</a><br><a href="calendar.ics" download="Le-Thanh-Hon-Thanh-Y-Ha-Mi.ics">Lưu vào lịch</a>
+    <a href="https://www.google.com/maps/search/?api=1&query=6322%2BRCG,+DT986A,+Khanh+An,+Ca+Mau,+Vietnam" target="_blank" rel="noopener">Xem bản đồ</a><br><a href="#" class="js-add-cal">Lưu vào lịch</a>
   </div>
   <p class="thanks reveal d3">Có bạn đến dự là món quà ý nghĩa nhất với chúng mình.</p>
 </section>
@@ -811,6 +811,43 @@ footer .sig span{font-family:var(--script);font-style:normal;font-weight:400;fon
       });
     }
   } catch (err) {}
+
+  /* Mở lịch trực tiếp — Google Calendar / Apple Calendar, không bắt tải file */
+  function buildGoogleCalUrl() {
+    var text = encodeURIComponent("Lễ Thành Hôn — Thành Ý & Hà Mi");
+    var details = encodeURIComponent("Làm lễ 11:00 · Mời khách 15:00\nTại tân gia — Khánh An, Cà Mau");
+    var loc = encodeURIComponent("Tại tân gia, 6322+RCG, ĐT986A, Khánh An, Cà Mau, Vietnam");
+    return "https://calendar.google.com/calendar/render?action=TEMPLATE"
+      + "&text=" + text
+      + "&dates=20270103T110000/20270103T200000"
+      + "&details=" + details
+      + "&location=" + loc
+      + "&ctz=Asia/Ho_Chi_Minh";
+  }
+  function isAppleDevice() {
+    var ua = navigator.userAgent || "";
+    if (/iPad|iPhone|iPod/i.test(ua)) return true;
+    try {
+      if (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) return true;
+    } catch (e) {}
+    return /Macintosh/i.test(ua) && !/Chrome|Edg|Firefox|Android/i.test(ua);
+  }
+  function openCalendar(e) {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    /* iPhone/iPad/Mac Safari: mở .ics → app Lịch thêm luôn */
+    if (isAppleDevice()) {
+      window.location.href = "calendar.ics";
+      return;
+    }
+    /* Android / máy khác: mở Google Calendar sẵn form sự kiện */
+    window.open(buildGoogleCalUrl(), "_blank", "noopener");
+  }
+  qsAll(".js-add-cal").forEach(function (el) {
+    el.addEventListener("click", openCalendar);
+  });
 
   /* Music toggle */
   if (musicBtn) {
