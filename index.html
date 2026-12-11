@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Thành Ý &amp; Hà Mi</title>
-<meta name="description" content="Trân trọng kính mời quý khách đến dự lễ thành hôn của Thành Ý và Hà Mi — 03.01.2027 tại tân gia, Khánh An, Cà Mau.">
+<meta name="description" content="Thành Ý & Hà Mi thân mời bạn đến chung vui ngày cưới — 03.01.2027 tại tân gia, Khánh An, Cà Mau.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="vi_VN">
 <meta property="og:title" content="Thành Ý & Hà Mi — Lễ Thành Hôn 03.01.2027">
-<meta property="og:description" content="Trân trọng kính mời quý khách đến dự lễ thành hôn của Thành Ý và Hà Mi tại tân gia, Khánh An, Cà Mau.">
+<meta property="og:description" content="Thành Ý & Hà Mi thân mời bạn đến chung vui ngày cưới tại tân gia, Khánh An, Cà Mau.">
 <meta property="og:image" content="/images/og.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
@@ -430,7 +430,7 @@ footer .sig span{font-family:var(--script);font-style:normal;font-weight:400;fon
 <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
   <div class="gate-inner">
     <div class="guest-invite" id="guestGate" aria-live="polite">
-      <span class="gi-label">Kính mời</span>
+      <span class="gi-label">Thân mời</span>
       <span class="gi-name" id="guestGateName"></span>
     </div>
     <p class="eyebrow">Lễ Thành Hôn</p>
@@ -486,8 +486,8 @@ footer .sig span{font-family:var(--script);font-style:normal;font-weight:400;fon
 
 <section class="intro">
   <p class="guest-invite reveal" id="guestIntro"></p>
-  <div class="label reveal" id="introLabel">Trân trọng kính mời</div>
-  <p class="reveal d1" id="introText">Quý khách đến dự lễ thành hôn và chung vui cùng gia đình chúng tôi.</p>
+  <div class="label reveal" id="introLabel">Thân mời</div>
+  <p class="reveal d1" id="introText">Mời bạn đến chung vui ngày cưới của chúng mình.</p>
   <div class="ornament reveal d2" aria-hidden="true">
     <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.4 3.2 2.2 5.5 5.2 6.8C14.2 10 12.4 12.3 12 15.5 11.6 12.3 9.8 10 6.8 8.8 9.8 7.5 11.6 5.2 12 2z"/></svg>
   </div>
@@ -496,7 +496,7 @@ footer .sig span{font-family:var(--script);font-style:normal;font-weight:400;fon
 
 <section class="families" id="families" aria-label="Hai gia đình">
   <h2 class="title reveal">Hai gia đình</h2>
-  <p class="lead reveal d1">Trân trọng kính báo tin vui đến quý khách</p>
+  <p class="lead reveal d1">Gửi lời báo tin vui đến mọi người</p>
   <div class="fam-grid">
     <div class="fam reveal d1">
       <h3>Nhà trai</h3>
@@ -550,7 +550,7 @@ footer .sig span{font-family:var(--script);font-style:normal;font-weight:400;fon
     <div class="s">6322+RCG, ĐT986A, Khánh An, Cà Mau</div>
     <a href="https://www.google.com/maps/search/?api=1&query=6322%2BRCG,+DT986A,+Khanh+An,+Ca+Mau,+Vietnam" target="_blank" rel="noopener">Xem bản đồ</a><br><a href="calendar.ics" download="Le-Thanh-Hon-Thanh-Y-Ha-Mi.ics">Lưu vào lịch</a>
   </div>
-  <p class="thanks reveal d3">Sự hiện diện của quý khách là món quà ý nghĩa nhất đối với hai chúng tôi.</p>
+  <p class="thanks reveal d3">Có bạn đến dự là món quà ý nghĩa nhất với chúng mình.</p>
 </section>
 
 <footer>
@@ -605,7 +605,7 @@ footer .sig span{font-family:var(--script);font-style:normal;font-weight:400;fon
   }
   function applyGuest(name) {
     if (!name) return;
-    var line = "Kính mời " + name;
+    var line = "Thân mời " + name;
     var g1 = document.getElementById("guestGate");
     var g1n = document.getElementById("guestGateName");
     var g2 = document.getElementById("guestIntro");
@@ -614,8 +614,8 @@ footer .sig span{font-family:var(--script);font-style:normal;font-weight:400;fon
     if (g1n) g1n.textContent = name;
     if (g1) g1.classList.add("show");
     if (g2) { g2.textContent = line; g2.classList.add("show"); }
-    if (label) label.textContent = "Trân trọng kính mời";
-    if (text) text.textContent = name + " đến dự lễ thành hôn và chung vui cùng gia đình chúng tôi.";
+    if (label) label.textContent = "Thân mời";
+    if (text) text.textContent = "Mời " + name + " đến chung vui ngày cưới của chúng mình.";
     try { document.title = line + " — Thành Ý & Hà Mi"; } catch (e) {}
   }
   var guestName = readGuestName();
