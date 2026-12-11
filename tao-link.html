@@ -5,201 +5,68 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tạo link mời</title>
 <style>
-:root{--ink:#2A2420;--soft:#7A7168;--paper:#F7F3EE;--line:#e5e0d8;--gold:#A6845A;--ok:#2f6b4f;--bad:#a14a3a}
+:root{--ink:#2A2420;--soft:#7A7168;--paper:#F7F3EE;--line:#e5e0d8;--gold:#A6845A}
 *{box-sizing:border-box}
 body{margin:0;font:400 15px/1.55 system-ui,sans-serif;color:var(--ink);background:var(--paper)}
-main{max-width:560px;margin:0 auto;padding:36px 20px 64px}
+main{max-width:520px;margin:0 auto;padding:36px 20px 64px}
 h1{font-size:1.45rem;margin:0 0 8px}
 .hint{color:var(--soft);margin:0 0 22px;font-size:.92rem}
 label{display:block;margin:16px 0 7px;font-size:.85rem;color:var(--soft)}
 input{width:100%;padding:13px 14px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:#fff}
-.row{display:flex;gap:10px;align-items:stretch;margin-top:10px}
-.row input{flex:1}
-.slug-box{margin-top:10px;padding:12px 14px;border-radius:10px;background:#fff;border:1px solid var(--line)}
-.slug-box b{font-family:ui-monospace,monospace}
-.ok{color:var(--ok)}.bad{color:var(--bad)}
+.row{display:flex;gap:10px;margin-top:14px}
 button{padding:13px 18px;border:0;border-radius:10px;background:var(--ink);color:#fff;font-size:.95rem;cursor:pointer}
 button:disabled{opacity:.45;cursor:not-allowed}
-button.secondary{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .card{margin-top:18px;padding:16px;background:#fff;border:1px solid var(--line);border-radius:12px}
 .card .k{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
 .card .url{word-break:break-all;font-size:1.02rem;font-weight:600}
-.list{margin-top:28px}
-.list h2{font-size:1rem;margin:0 0 10px}
-.list table{width:100%;border-collapse:collapse;font-size:.9rem}
-.list td,.list th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
-.list a{color:var(--ink)}
-.msg{margin-top:12px;font-size:.9rem}
 </style>
 </head>
 <body>
 <main>
   <h1>Tạo link mời theo tên</h1>
-  <p class="hint">Gõ tên → gợi ý slug → kiểm tra trùng → bấm <b>Thêm</b> là ghi vào danh sách và có link đẹp.</p>
-
-  <label for="key">Mã quản trị</label>
-  <input id="key" type="password" placeholder="Nhập mã ADMIN_KEY" autocomplete="current-password">
+  <p class="hint">Gõ tên khách → copy link <code>?moi=</code> gửi Zalo. Không cần thêm danh sách.</p>
 
   <label for="ten">Tên khách</label>
   <input id="ten" placeholder="Thanh Thuận / Anh Minh / Chị Hoa" autofocus>
 
-  <div class="slug-box">
-    Slug gợi ý: <b id="slugPreview">—</b>
-    <div class="msg" id="dup"></div>
-  </div>
-
   <div class="row">
-    <button type="button" id="add" disabled>Thêm vào danh sách</button>
-    <button type="button" class="secondary" id="copy" disabled>Copy link</button>
+    <button type="button" id="copy" disabled>Copy link</button>
   </div>
 
   <div class="card" id="result" hidden>
     <div class="k">Link gửi Zalo</div>
     <div class="url" id="out"></div>
   </div>
-
-  <div class="list">
-    <h2>Danh sách khách</h2>
-    <table>
-      <thead><tr><th>Tên</th><th>Link</th></tr></thead>
-      <tbody id="rows"></tbody>
-    </table>
-  </div>
 </main>
 <script>
 var BASE = "https://thanhy-hami.vercel.app";
-var guests = {};
-var lastUrl = "";
 
-function slugify(s) {
-  return String(s || "")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/đ/g, "d").replace(/Đ/g, "D")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 48);
+function makeUrl(ten) {
+  ten = String(ten || "").trim();
+  if (!ten) return "";
+  return BASE + "/?moi=" + encodeURIComponent(ten);
 }
 
-function renderList() {
-  var rows = document.getElementById("rows");
-  var keys = Object.keys(guests).sort();
-  rows.innerHTML = keys.map(function (slug) {
-    var url = BASE + "/m/" + slug;
-    return "<tr><td>" + guests[slug] + "</td><td><a href=\"" + url + "\" target=\"_blank\" rel=\"noopener\">/m/" + slug + "</a></td></tr>";
-  }).join("") || "<tr><td colspan='2'>Chưa có khách</td></tr>";
-}
-
-function refreshPreview() {
+function refresh() {
   var ten = document.getElementById("ten").value.trim();
-  var slug = slugify(ten);
-  var preview = document.getElementById("slugPreview");
-  var dup = document.getElementById("dup");
-  var addBtn = document.getElementById("add");
-  var copyBtn = document.getElementById("copy");
-
-  if (!slug) {
-    preview.textContent = "—";
-    dup.textContent = "";
-    addBtn.disabled = true;
-    copyBtn.disabled = true;
-    lastUrl = "";
-    return;
-  }
-
-  preview.textContent = slug;
-  lastUrl = BASE + "/m/" + slug;
-  copyBtn.disabled = false;
-
-  if (guests[slug]) {
-    dup.innerHTML = '<span class="bad">Trùng slug — đã có: <b>' + guests[slug] + "</b></span>";
-    addBtn.disabled = true;
-    return;
-  }
-
-  var sameName = Object.keys(guests).find(function (k) {
-    return String(guests[k]).toLowerCase() === ten.toLowerCase();
-  });
-  if (sameName) {
-    dup.innerHTML = '<span class="bad">Trùng tên — slug hiện có: <b>' + sameName + "</b></span>";
-    addBtn.disabled = true;
-    lastUrl = BASE + "/m/" + sameName;
-    return;
-  }
-
-  dup.innerHTML = '<span class="ok">Có thể thêm</span>';
-  addBtn.disabled = !document.getElementById("key").value.trim();
-}
-
-async function loadGuests() {
-  try {
-    var r = await fetch("/api/add-guest", { cache: "no-store" });
-    var data = await r.json();
-    guests = (data && data.guests) || {};
-  } catch (e) {
-    guests = {};
-  }
-  renderList();
-  refreshPreview();
-}
-
-document.getElementById("ten").addEventListener("input", refreshPreview);
-document.getElementById("key").addEventListener("input", function () {
-  try { localStorage.setItem("thiep_admin_key", this.value); } catch (e) {}
-  refreshPreview();
-});
-document.getElementById("copy").onclick = function () {
-  if (!lastUrl) return;
-  document.getElementById("result").hidden = false;
-  document.getElementById("out").textContent = lastUrl;
-  if (navigator.clipboard) navigator.clipboard.writeText(lastUrl);
-};
-
-document.getElementById("add").onclick = async function () {
-  var ten = document.getElementById("ten").value.trim();
-  var slug = slugify(ten);
-  var key = document.getElementById("key").value.trim();
-  if (!ten || !slug || !key) return;
-
-  var btn = document.getElementById("add");
-  btn.disabled = true;
-  btn.textContent = "Đang thêm...";
-  try {
-    var r = await fetch("/api/add-guest", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-admin-key": key
-      },
-      body: JSON.stringify({ name: ten, slug: slug })
-    });
-    var data = await r.json();
-    if (!r.ok) throw new Error(data.error || "Lỗi");
-    guests = data.guests || guests;
-    guests[data.slug] = data.name;
-    lastUrl = data.url;
+  var url = makeUrl(ten);
+  document.getElementById("copy").disabled = !url;
+  if (url) {
     document.getElementById("result").hidden = false;
-    document.getElementById("out").textContent = data.url;
-    if (navigator.clipboard) navigator.clipboard.writeText(data.url);
-    document.getElementById("ten").value = "";
-    renderList();
-    refreshPreview();
-    alert("Đã thêm: " + data.name + "\n" + data.url);
-  } catch (err) {
-    alert(err.message || String(err));
-    refreshPreview();
-  } finally {
-    btn.textContent = "Thêm vào danh sách";
+    document.getElementById("out").textContent = url;
+  } else {
+    document.getElementById("result").hidden = true;
   }
+}
+
+document.getElementById("ten").addEventListener("input", refresh);
+document.getElementById("copy").onclick = function () {
+  var url = makeUrl(document.getElementById("ten").value);
+  if (!url) return;
+  document.getElementById("result").hidden = false;
+  document.getElementById("out").textContent = url;
+  if (navigator.clipboard) navigator.clipboard.writeText(url);
 };
-
-try {
-  var saved = localStorage.getItem("thiep_admin_key");
-  if (saved) document.getElementById("key").value = saved;
-} catch (e) {}
-
-loadGuests();
 </script>
 </body>
 </html>
