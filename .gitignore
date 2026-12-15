@@ -10,3 +10,7 @@ node_modules/
 .vercel
 .vercel
 .env*
+
+images/13X18/
+images/_preview/
+
