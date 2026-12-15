@@ -764,11 +764,11 @@ body.waking .hero-photo{animation:heroWake 1.4s ease both}
 <section class="wishes" id="wishes" aria-label="Sổ lời chúc">
   <h2 class="reveal">Sổ lời chúc</h2>
   <p class="lead reveal d1">Gửi vài lời yêu thương tới Thành Ý &amp; Hà Mi</p>
-  <form class="wish-form reveal d1" id="wishForm">
+  <form class="wish-form reveal d1" id="wishForm" autocomplete="off">
     <label for="wishName">Tên của bạn</label>
-    <input id="wishName" name="name" maxlength="40" required placeholder="Vd: Thanh Thuận" autocomplete="name">
+    <input id="wishName" name="name" maxlength="40" required placeholder="Vd: Thanh Thuận" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
     <label for="wishMessage">Lời chúc</label>
-    <textarea id="wishMessage" name="message" maxlength="280" required placeholder="Chúc hai bạn trăm năm hạnh phúc..."></textarea>
+    <textarea id="wishMessage" name="message" maxlength="280" required placeholder="Chúc hai bạn trăm năm hạnh phúc..." autocomplete="off" spellcheck="false"></textarea>
     <button type="submit" id="wishSubmit">Gửi lời chúc</button>
     <div class="wish-msg" id="wishStatus" aria-live="polite"></div>
   </form>
@@ -1115,7 +1115,6 @@ body.waking .hero-photo{animation:heroWake 1.4s ease both}
     var status = document.getElementById("wishStatus");
     var btn = document.getElementById("wishSubmit");
     if (!form) return;
-    if (guestName && nameEl && !nameEl.value) nameEl.value = guestName;
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       if (!nameEl || !msgEl || !btn) return;
